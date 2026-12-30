@@ -5,6 +5,7 @@ import { academicPrograms } from '../../data/academic';
 import { graduateIntake } from '../../data/graduate';
 import { classTimes, faculties, margondaPrograms } from '../../data/programs';
 import { margondaUndergraduateScheduleSource, programProfiles } from '../../data/programProfiles';
+import { comparisonPath, comparisonPrograms } from '../../data/programComparison';
 import { academicHref } from '../../utils/academicSelection';
 import '../../styles/program-profile.css';
 
@@ -16,6 +17,7 @@ export const getStaticPaths = (() => academicPrograms.flatMap(program => {
 const { program, profile } = Astro.props;
 const selection = { degreeLevel: program.degreeLevel, programId: program.id };
 const isGraduate = program.degreeLevel === 'S2';
+const canCompare = comparisonPrograms.some(item => item.program.id === program.id);
 const catalogAnchor = isGraduate ? program.slug : `katalog-${program.slug}`;
 const facultyId = profile.facultyId ?? program.facultyOrAcademicGroup as keyof typeof faculties;
 const facultyName = faculties[facultyId] ?? 'Program Pascasarjana UBSI';
@@ -121,6 +123,7 @@ const { code, credits, semesters, award } = profile.academicFacts;
       </aside>
       <div class="program-profile-actions">
         <a class="text-link" href={academicHref('/pmb', selection)}>Panduan PMB <span aria-hidden="true">→</span></a>
+        {canCompare && <a class="text-link" href={`${comparisonPath}?prodi-1=${program.slug}`}>Bandingkan Prodi <span aria-hidden="true">→</span></a>}
       </div>
     </div>
   </div>

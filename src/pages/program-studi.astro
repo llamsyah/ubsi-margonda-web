@@ -5,15 +5,20 @@ import ProgramRow from '../components/programs/ProgramRow.astro';
 import { faculties, margondaPrograms } from '../data/programs';
 import { graduateIntake, graduatePrograms } from '../data/graduate';
 import { programProfiles } from '../data/programProfiles';
+import { comparisonPath, comparisonPrograms } from '../data/programComparison';
 import { campus } from '../data/campus';
 import { academicHref } from '../utils/academicSelection';
 import { groupProgramsByFaculty } from '../utils/programSearch';
 import '../styles/academic-landing.css';
 import '../styles/programs.css';
 
+const comparableIds = new Set(comparisonPrograms.map(({ program }) => program.id));
 const facultyGroups = groupProgramsByFaculty(margondaPrograms.programs, Object.keys(faculties)).map(group => ({
   ...group,
   name: faculties[group.facultyId as keyof typeof faculties],
+  sections: group.facultyId === 'teknik-informatika'
+    ? [group.programs.filter(program => comparableIds.has(program.id)), group.programs.filter(program => !comparableIds.has(program.id))]
+    : [group.programs],
 }));
 ---
 
@@ -59,9 +64,17 @@ const facultyGroups = groupProgramsByFaculty(margondaPrograms.programs, Object.k
               <h3 id={`fakultas-judul-${group.facultyId}`}>{group.name}</h3>
               <span>{group.programs.length} prodi</span>
             </header>
-            <div>
-              {group.programs.map(program => <ProgramRow program={program} />)}
-            </div>
+            {group.facultyId === 'teknik-informatika' && (
+              <div class="programs-compare-entry">
+                <p>Informatika, Sistem Informasi, RPL, dan Teknologi Informasi</p>
+                <a class="button button-secondary" href={comparisonPath}>Bandingkan Prodi <span aria-hidden="true">→</span></a>
+              </div>
+            )}
+            {group.sections.filter(section => section.length).map(section => (
+              <div class="programs-faculty-list">
+                {section.map(program => <ProgramRow program={program} />)}
+              </div>
+            ))}
           </section>
         ))}
       </div>
