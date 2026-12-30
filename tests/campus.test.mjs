@@ -32,9 +32,13 @@ test('Margonda A exposes exactly the eight verified facilities with local assets
   }
 });
 
-test('Margonda B remains a prepared documentation boundary without invented facilities', () => {
+test('Margonda B has local exterior photos and keeps facilities unassigned', () => {
   assert.equal(margondaBDocumentation.facadeStatus, 'PROJECT_CONFIRMED');
-  assert.equal(margondaBDocumentation.assetStatus, 'PROJECT PENDING');
+  assert.equal(margondaBDocumentation.assetStatus, 'AVAILABLE');
+  for (const photo of Object.values(margondaBDocumentation.photos)) {
+    const asset = fileURLToPath(new URL(`../public${photo.src}`, import.meta.url));
+    assert.equal(existsSync(asset), true, `missing campus photo: ${photo.src}`);
+  }
   assert.deepEqual(margondaBDocumentation.facilities, []);
 });
 

@@ -12,11 +12,15 @@ if (root) {
   const controls = root.querySelector<HTMLFormElement>('[data-tuition-controls]')!;
   const announcement = root.querySelector<HTMLElement>('[data-tuition-announcement]')!;
   const queryNote = root.querySelector<HTMLElement>('[data-query-note]')!;
-  const selection = resolveProgramSelection(new URLSearchParams(window.location.search).get('program'));
-  program.value = selection.program.id;
-  queryNote.textContent = selection.invalid
-    ? `Program pada tautan tidak dikenali. ${selection.program.name} dipilih sebagai contoh; kamu dapat menggantinya.`
-    : 'Pilihan program mengikuti daftar S1 Margonda untuk periode ini.';
+  const total = root.querySelector<HTMLElement>('.tuition-total')!;
+  const totalNote = root.querySelector<HTMLElement>('[data-tuition-total-note]')!;
+  const resultLink = root.querySelector<HTMLAnchorElement>('[data-tuition-result-link]')!;
+  const heroLink = document.querySelector<HTMLAnchorElement>('[data-tuition-hero-link]')!;
+  const heroLabel = heroLink.querySelector<HTMLElement>('[data-tuition-hero-label]')!;
+  const heroScholarships = document.querySelector<HTMLAnchorElement>('[data-tuition-hero-scholarships]')!;
+  const summaryNote = totalNote.textContent!;
+  const initialProgram = resolveProgramSelection(new URLSearchParams(location.search).get('program'));
+  program.value = initialProgram.program.id;
   let manualWave = false;
   let timer: ReturnType<typeof setTimeout>;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,23 +31,19 @@ if (root) {
     if (!root) return;
     const result = calculateTuition({ programId: program.value, waveId: wave.value });
     root.querySelector<HTMLElement>('[data-tuition-result]')!.hidden = !result;
-    root.querySelector<HTMLElement>('[data-tuition-empty]')!.hidden = !!result;
+    total.hidden = !result;
+    resultLink.hidden = !result;
+    totalNote.textContent = result ? summaryNote : 'Pilih gelombang untuk melihat nominal estimasi.';
     root.querySelector<HTMLElement>('[data-result-label]')!.textContent = result
-      ? `${result.program.name} · ${result.wave.label}` : 'Belum ada gelombang yang dipilih';
+      ? `${result.program.name} · ${result.wave.label}` : program.selectedOptions[0]?.textContent ?? '';
     const activeWave = getDefaultTuitionWave(getJakartaDate(new Date()));
-    root.querySelector<HTMLElement>('[data-tuition-empty]')!.textContent = activeWave
-      ? 'Pilih gelombang untuk melihat estimasi biaya.'
-      : 'Pilih gelombang untuk melihat estimasi. Tidak ada gelombang aktif saat ini; tarif tetap dapat dibandingkan sebagai referensi periode ini.';
     root.querySelector<HTMLElement>('[data-wave-note]')!.textContent = result
-      ? `${formatCalendarRange(result.wave.startDate, result.wave.endDate)}. ${result.wave.id === activeWave ? 'Sesuai gelombang aktif pada jadwal PMB.' : 'Pilihan referensi biaya; bukan gelombang aktif saat ini.'}`
-      : activeWave ? 'Pilih gelombang yang ingin kamu simulasikan.' : 'Tidak ada gelombang aktif. Pilih salah satu untuk membandingkan tarif periode ini.';
+      ? `${formatCalendarRange(result.wave.startDate, result.wave.endDate)} · ${result.wave.id === activeWave ? 'Gelombang aktif' : 'Referensi biaya'}`
+      : 'Tidak ada gelombang aktif. Kamu tetap bisa memilih gelombang untuk simulasi.';
     if (result) {
       const fees = ['registration', 'preCollege', 'semesterTuition', 'semesterOneSubtotal', 'ssp', 'initialTotal'] as const;
       for (const fee of fees) root.querySelector<HTMLElement>(`[data-fee="${fee}"]`)!.textContent = formatRupiah(result[fee]);
       root.querySelector<HTMLElement>('[data-surcharge-note]')!.textContent = result.surcharge
-        ? `Kuliah: tarif dasar ${formatRupiah(result.baseSemester)} + tambahan program ${formatRupiah(result.surcharge)} per semester.`
-        : 'Biaya kuliah menggunakan tarif dasar, tanpa tambahan program.';
-      root.querySelector<HTMLElement>('[data-surcharge-note-mobile]')!.textContent = result.surcharge
         ? `Kuliah: tarif dasar ${formatRupiah(result.baseSemester)} + tambahan program ${formatRupiah(result.surcharge)} per semester.`
         : 'Biaya kuliah menggunakan tarif dasar, tanpa tambahan program.';
       for (const part of getCostComposition(result)) {
@@ -61,8 +61,10 @@ if (root) {
       if (!item) return;
       const difference = row.querySelector<HTMLElement>('[data-wave-difference]')!;
       row.dataset.relation = item.relation;
-      row.querySelector<HTMLElement>('[data-wave-state]')!.textContent = {
-        unselected: 'Gelombang', selected: 'Pilihanmu', earlier: 'Sebelum', later: 'Sesudah',
+      const status = row.querySelector<HTMLElement>('[data-wave-state]')!;
+      status.hidden = item.relation === 'unselected';
+      status.textContent = {
+        unselected: '', selected: 'Pilihanmu', earlier: 'Sebelum', later: 'Sesudah',
       }[item.relation];
       row.querySelector<HTMLElement>('[data-wave-amount]')!.textContent = formatRupiah(item.amount);
       row.querySelector<HTMLElement>('[data-wave-bar]')!.style.setProperty('--ssp-ratio', String(item.fraction));
@@ -74,7 +76,7 @@ if (root) {
     });
     if (announce && result && !reducedMotion.matches) {
       resultMotion?.cancel();
-      resultMotion = root.querySelector<HTMLElement>('.tuition-total')!.animate(
+      resultMotion = total.animate(
         [{ opacity: .6 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' },
       );
     }
@@ -92,7 +94,6 @@ if (root) {
   }
   controls.addEventListener('submit', event => event.preventDefault());
   program.addEventListener('change', () => {
-    queryNote.textContent = 'Pilihan program mengikuti daftar S1 Margonda untuk periode ini.';
     history.pushState(null, '', academicHref(location.pathname, { degreeLevel: 'S1', programId: program.value }));
     window.dispatchEvent(new Event('academic-selection-change'));
     render(true);
@@ -103,10 +104,15 @@ if (root) {
   document.documentElement.classList.remove('tuition-pending');
   function synchronizeAcademicSelection() {
     const state = parseAcademicSelection(location.search);
+    const isGraduate = state.degreeLevel === 'S2';
+    heroLink.href = isGraduate ? '#pascasarjana' : '#simulator-biaya';
+    heroLabel.textContent = isGraduate ? 'Lihat Biaya S2' : 'Buka Simulator';
+    heroScholarships.hidden = isGraduate;
     if (state.degreeLevel === 'S1') {
       const next = resolveProgramSelection(state.program?.slug ?? new URLSearchParams(location.search).get('program'));
       program.value = next.program.id;
-      queryNote.textContent = state.error ?? (next.invalid ? `Program tidak dikenali. ${next.program.name} ditampilkan sebagai contoh S1.` : 'Pilihan program mengikuti daftar S1 Margonda untuk periode ini.');
+      queryNote.textContent = next.invalid ? `${next.program.name} dipilih sebagai contoh. Kamu dapat mengganti pilihan.` : '';
+      queryNote.hidden = !next.invalid;
       render();
     }
     document.querySelectorAll<HTMLAnchorElement>('[data-academic-handoff]').forEach(link => {

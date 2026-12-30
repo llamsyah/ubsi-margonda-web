@@ -11,6 +11,10 @@ export const margondaAFacilities = [
   { id: 'parkiran-gedung', name: 'Parkiran Gedung', image: '/images/facilities/parkiran-gedung.jpg', source: 'https://bsi.ac.id/storage/kampus/4fOUZI8jzunsOEBP93Vlr0RbEHGNwF6eJFjzYBqr.jpg' },
 ] as const;
 
+export const margondaLearningFacilities = margondaAFacilities.filter(facility =>
+  facility.id === 'ruang-kelas' || facility.id === 'laboratorium' || facility.id === 'perpustakaan',
+);
+
 export const margondaAFacilitiesEvidence = {
   source: 'CONTENT_DATA.md §7; index.html — official UBSI Margonda A facility gallery',
   verifiedAt: '2026-09-15',
@@ -20,14 +24,18 @@ export const margondaAFacilitiesEvidence = {
 
 export const margondaBDocumentation = {
   facadeStatus: 'PROJECT_CONFIRMED',
-  assetStatus: 'PROJECT PENDING',
-  message: 'Tampilan fasad saat ini telah dikonfirmasi tim project. Foto final akan ditempatkan setelah dokumentasi lapangan tersedia.',
+  assetStatus: 'AVAILABLE',
+  photos: {
+    angle: { src: '/images/margonda-b-angle.webp', width: 1600, height: 900 },
+    front: { src: '/images/margonda-b-front.webp', width: 960, height: 720 },
+    overview: { src: '/images/margonda-b-overview.webp', width: 960, height: 540 },
+  },
   facilities: [] as const,
   evidence: {
-    source: 'Task 10 project-team confirmation; CONTENT_DATA.md §7 — Margonda B',
+    source: 'Foto eksterior Margonda B disediakan oleh tim proyek',
     verifiedAt: '2026-09-17',
     verificationStatus: 'PROJECT_CONFIRMED',
-    scope: 'campus:Margonda B facade appearance; no final asset or facility inventory',
+    scope: 'campus:Margonda B facade photography',
   } satisfies VerificationMetadata,
 } as const;
 
@@ -35,9 +43,9 @@ export const margondaBDocumentation = {
 export const margondaAPreview = {
   names: ['Ruang kelas', 'Laboratorium', 'Perpustakaan', 'Musholla'],
   image: {
-    src: '/images/margonda-a.png', width: 263, height: 293,
-    alt: 'Gedung UBSI Kampus Margonda A, foto dari situs resmi UBSI',
-    source: 'https://bsi.ac.id/storage/kampus/35DEz7Gyug69WDSDGJaEllpOVvmoEGiXa4uVhsYL.png',
+    src: '/images/margonda-a-building.webp', width: 787, height: 480,
+    alt: 'Gedung putih dan oranye UBSI Kampus Margonda A di Pondok Cina',
+    source: 'Dokumentasi gedung pada laporan PKL UBSI Kampus Margonda',
   },
   evidence: {
     source: 'CONTENT_DATA.md §7; index.html — photo for Kampus Margonda A',

@@ -4,11 +4,13 @@ import GraduateContent from '../components/GraduateContent.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TuitionCalculator from '../components/TuitionCalculator.astro';
 import { registration, september2026 } from '../data/admissions';
+import { campus } from '../data/campus';
 import { margondaPrograms } from '../data/programs';
 import { tuition } from '../data/tuition';
 import { scholarships } from '../data/scholarships';
 import { calculateTuition } from '../utils/tuition';
 import { formatRupiah } from '../utils/currency';
+import '../styles/academic-landing.css';
 import '../styles/tuition.css';
 
 const tuitionRateMap = new Map<number, string[]>();
@@ -18,72 +20,67 @@ for (const program of margondaPrograms.programs) {
 }
 const tuitionRateGroups = [...tuitionRateMap.entries()].sort(([left], [right]) => right - left);
 ---
-<BaseLayout title="Biaya & Beasiswa" description="Rencanakan biaya S1 dan S2 UBSI Margonda: simulator S1 dan perbandingan struktur pembayaran pascasarjana.">
-  <div class="academic-route">
-  <DegreeSelector />
-  <div data-degree-panel="S1" id="sarjana">
-  <header class="tuition-intro container">
-    <p class="eyebrow">Biaya &amp; Beasiswa · S1 Margonda</p>
-    <h1>Kenali biayanya.<br /><span>Rencanakan langkahmu.</span></h1>
-    <p class="lead">Financial Cost Simulator membantu kamu memahami biaya kuliah, satu komponen dalam satu waktu. Untuk {september2026.label}.</p>
-  </header>
-  <div class="container tuition-main"><TuitionCalculator /></div>
-  <section class="page-section tuition-components" aria-labelledby="components-title">
-    <div class="container">
-      <p class="meta-label">Pahami rinciannya</p>
-      <h2 id="components-title">Apa saja yang dihitung?</h2>
-      <dl class="tuition-definitions tuition-definitions-desktop">
-        <div><dt>Pendaftaran</dt><dd>{formatRupiah(tuition.registration)} untuk proses pendaftaran PMB.</dd></div>
-        <div><dt>Prakuliah</dt><dd>Komponen biaya prakuliah S1 sebesar {formatRupiah(tuition.preCollege)}.</dd></div>
-        <div><dt>Kuliah per semester</dt><dd>Tarif dasar {formatRupiah(tuition.baseSemester)}; tambahan {formatRupiah(tuition.semesterSurcharge)} hanya untuk enam program yang ditetapkan.</dd></div>
-        <div><dt>SSP</dt><dd>Sumbangan Sarana Pendidikan. Nilai penuh mengikuti gelombang pendaftaran, terpisah dari biaya kuliah per semester.</dd></div>
-      </dl>
-      <dl class="tuition-component-summary" aria-label="Ringkasan empat komponen biaya S1">
-        <div><dt>Pendaftaran</dt><dd>{formatRupiah(tuition.registration)}</dd></div>
-        <div><dt>Prakuliah</dt><dd>{formatRupiah(tuition.preCollege)}</dd></div>
-        <div><dt>Kuliah / semester</dt><dd>{formatRupiah(tuition.baseSemester)}–{formatRupiah(tuition.baseSemester + tuition.semesterSurcharge)}</dd></div>
-        <div><dt>SSP</dt><dd>Sesuai gelombang</dd></div>
-      </dl>
-      <details class="tuition-definitions-mobile">
-        <summary>Pelajari komponen biaya</summary>
+
+<BaseLayout title="Biaya & Beasiswa" description="Simulasikan biaya kuliah S1, bandingkan opsi pembayaran S2, dan lihat pilihan beasiswa UBSI Margonda.">
+  <div class="academic-landing tuition-page">
+    <section class="container tuition-hero" aria-labelledby="tuition-title">
+      <p class="tuition-hero-context">{campus.name}</p>
+      <h1 id="tuition-title">Biaya &amp; Beasiswa</h1>
+      <p class="tuition-hero-lead">Simulasikan biaya kuliah S1, bandingkan opsi pembayaran S2, dan lihat pilihan beasiswa.</p>
+      <div class="tuition-hero-actions">
+        <a class="button button-primary" href="#simulator-biaya" data-tuition-hero-link><span data-tuition-hero-label>Buka Simulator</span> <span aria-hidden="true">↓</span></a>
+        <a class="button button-on-dark" href="#beasiswa" data-tuition-hero-scholarships>Lihat Beasiswa <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <div class="academic-degree-bar">
+      <DegreeSelector />
+    </div>
+
+    <div class="container tuition-main" data-degree-panel="S1" id="sarjana">
+      <TuitionCalculator />
+
+      <section class="tuition-components" aria-labelledby="components-title">
+        <header class="tuition-section-heading">
+          <h2 id="components-title">Komponen biaya S1</h2>
+          <p>Acuan {september2026.label} · Verifikasi 15 September 2026</p>
+        </header>
         <dl class="tuition-definitions">
           <div><dt>Pendaftaran</dt><dd>{formatRupiah(tuition.registration)} untuk proses pendaftaran PMB.</dd></div>
-          <div><dt>Prakuliah</dt><dd>Komponen biaya prakuliah S1 sebesar {formatRupiah(tuition.preCollege)}.</dd></div>
-          <div><dt>Kuliah per semester</dt><dd>Tarif dasar {formatRupiah(tuition.baseSemester)}; tambahan {formatRupiah(tuition.semesterSurcharge)} hanya untuk enam program yang ditetapkan.</dd></div>
-          <div><dt>SSP</dt><dd>Sumbangan Sarana Pendidikan. Nilai penuh mengikuti gelombang pendaftaran, terpisah dari biaya kuliah per semester.</dd></div>
+          <div><dt>Prakuliah</dt><dd>{formatRupiah(tuition.preCollege)} untuk kegiatan prakuliah S1.</dd></div>
+          <div><dt>Kuliah per semester</dt><dd>Tarif dasar {formatRupiah(tuition.baseSemester)}. Enam prodi memiliki tambahan {formatRupiah(tuition.semesterSurcharge)} per semester.</dd></div>
+          <div><dt>Sumbangan Sarana Pendidikan (SSP)</dt><dd>Nilai penuh SSP mengikuti gelombang pendaftaran dan dihitung terpisah dari biaya kuliah per semester.</dd></div>
         </dl>
-      </details>
-      <details class="tuition-rates">
-        <summary>Lihat tarif kuliah seluruh program</summary>
-        <dl>{tuitionRateGroups.map(([amount, programNames]) => <div><dt><strong>{programNames.length} program</strong><span>{programNames.join(', ')}</span></dt><dd>{formatRupiah(amount)} / semester</dd></div>)}</dl>
-      </details>
-      <p class="tuition-baseline tuition-baseline-desktop">Acuan biaya diverifikasi 15 September 2026 untuk periode ini. Simulasi belum memperhitungkan beasiswa atau promo. Konfirmasi ketentuan pembayaran melalui <a href={registration.url}>PMB resmi UBSI</a>.</p>
-      <details class="tuition-reference-mobile"><summary>Acuan estimasi biaya</summary><p>Acuan biaya diverifikasi 15 September 2026 untuk periode ini. Simulasi belum memperhitungkan beasiswa atau promo. Konfirmasi ketentuan pembayaran melalui <a href={registration.url}>PMB resmi UBSI</a>.</p></details>
+        <details class="tuition-rates tuition-disclosure">
+          <summary>Lihat tarif kuliah seluruh prodi</summary>
+          <dl>{tuitionRateGroups.map(([amount, programNames]) => (
+            <div><dt>{programNames.join(', ')}</dt><dd>{formatRupiah(amount)} / semester</dd></div>
+          ))}</dl>
+        </details>
+        <p class="tuition-baseline">Estimasi belum memperhitungkan beasiswa atau promo. Konfirmasi ketentuan pembayaran melalui <a href={registration.url}>PMB resmi UBSI</a>.</p>
+      </section>
+
+      <section class="tuition-scholarships" id="beasiswa" aria-labelledby="scholarships-title">
+        <header class="tuition-scholarship-heading">
+          <h2 id="scholarships-title">Pilihan Beasiswa</h2>
+          <p>Ketersediaan, syarat, dan besaran bantuan mengikuti ketentuan UBSI.</p>
+          <a class="button button-on-dark" href={scholarships.informationUrl}>Cek Ketentuan Beasiswa <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="tuition-scholarship-list">
+          {scholarships.items.map(item => (
+            <article>
+              <h3>{item.name}</h3>
+              <p>{item.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div class="tuition-next">
+        <a class="text-link" href="/pmb" data-academic-handoff="/pmb">Lihat Panduan PMB <span aria-hidden="true">→</span></a>
+      </div>
     </div>
-  </section>
-  <section class="page-section tuition-scholarships" id="beasiswa" aria-labelledby="scholarships-title">
-    <div class="container">
-      <header class="heading-overview">
-      <p class="eyebrow">Dukungan untuk potensimu</p>
-      <h2 id="scholarships-title">Kenali pilihan beasiswa.</h2>
-      <p class="lead">Peluang bantuan dipertimbangkan terpisah dari estimasi biaya. Penerimaan dan manfaat mengikuti penilaian serta ketentuan resmi.</p>
-      </header>
-      <div class="tuition-scholarship-list">{scholarships.items.map((item, index) => <article>
-        <span class="meta-label" aria-hidden="true">0{index + 1}</span><h3>{item.name}</h3><p>{item.description}</p>
-        <a class="text-link" href={scholarships.informationUrl}>Cek ketentuan {item.name} <span aria-hidden="true">↗</span></a>
-      </article>)}</div>
-      <p class="tuition-baseline">Informasi program mengacu pada baseline 15 September 2026. Ketersediaan pengajuan, syarat, dan besaran bantuan perlu dikonfirmasi di PMB resmi.</p>
-    </div>
-  </section>
-  <section class="page-section tuition-next journey-bridge" aria-labelledby="tuition-next-title">
-    <div class="container">
-      <p class="meta-label">Langkah berikutnya</p>
-      <h2 id="tuition-next-title">Rencana biaya sudah lebih jelas?</h2>
-      <p>Pahami alur PMB sebelum melanjutkan pendaftaran melalui kanal resmi UBSI.</p>
-      <div class="actions"><a class="button button-secondary" href="/pmb" data-academic-handoff="/pmb">Lihat Panduan PMB <span aria-hidden="true">→</span></a><a class="text-link" href={registration.url}>{registration.label} <span aria-hidden="true">↗</span></a></div>
-    </div>
-  </section>
-  </div>
-  <GraduateContent view="costs" />
+
+    <GraduateContent view="costs" />
   </div>
 </BaseLayout>

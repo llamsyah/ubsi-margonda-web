@@ -8,8 +8,8 @@ if (root) {
     const selection = parseAcademicSelection(location.search);
     if (selection.degreeLevel !== 'S1' || !selection.program) return;
     const card = cards.find(item => item.dataset.programId === selection.program?.id);
-    const facultyGroup = card?.closest<HTMLDetailsElement>('[data-faculty-group]');
-    if (facultyGroup) facultyGroup.open = true;
+    const details = card?.querySelector<HTMLDetailsElement>('details');
+    if (details) details.open = true;
   };
   window.addEventListener('pageshow', revealLinkedProgram);
   window.addEventListener('academic-selection-change', revealLinkedProgram);

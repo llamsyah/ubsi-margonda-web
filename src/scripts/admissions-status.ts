@@ -8,6 +8,7 @@ const detail = region?.querySelector<HTMLElement>('[data-status-detail]');
 const reference = region?.querySelector<HTMLElement>('[data-status-reference]');
 
 if (region && summary && detail && reference) {
+  const compact = region.hasAttribute('data-status-compact');
   let timer: ReturnType<typeof setTimeout>;
   function refresh() {
     if (!region || !summary || !detail || !reference) return;
@@ -25,7 +26,10 @@ if (region && summary && detail && reference) {
       summary.textContent = 'Pendaftaran periode ini telah ditutup sesuai jadwal';
       detail.textContent = `Jadwal ${september2026.label} berakhir pada ${formatCalendarDate(status.closingDate)}. Informasi periode berikutnya dapat dilihat melalui PMB resmi UBSI.`;
     }
-    reference.textContent = `Status berdasarkan jadwal per ${formatCalendarDate(date)} (WIB). Konfirmasi proses pendaftaran melalui PMB resmi UBSI.`;
+    detail.hidden = compact && status.state === 'closed';
+    reference.textContent = compact
+      ? `Status per ${formatCalendarDate(date)} (WIB).`
+      : `Status berdasarkan jadwal per ${formatCalendarDate(date)} (WIB). Konfirmasi proses pendaftaran melalui PMB resmi UBSI.`;
     region.dataset.state = status.state;
     // Also refresh on return from a background tab or browser history restoration.
     timer = setTimeout(refresh, millisecondsUntilJakartaMidnight(now) + 50);

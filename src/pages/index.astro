@@ -1,203 +1,177 @@
 ---
-import { graduatePrograms, graduateIntake } from '../data/graduate';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AdmissionsStatus from '../components/AdmissionsStatus.astro';
+import Assistant from '../components/assistant/Assistant.astro';
 import { campus } from '../data/campus';
-import { institution } from '../data/institution';
-import { registration, september2026 as period } from '../data/admissions';
-import { faculties, margondaPrograms } from '../data/programs';
-import { margondaAPreview } from '../data/facilities';
+import { margondaAPreview, margondaBDocumentation, margondaLearningFacilities } from '../data/facilities';
+import { graduatePrograms } from '../data/graduate';
 import { homeEditorialContent } from '../data/homeEditorial';
+import { institution } from '../data/institution';
+import { faculties, margondaPrograms } from '../data/programs';
 import { formatCalendarDate, formatCalendarRange } from '../utils/calendarDate';
 import '../styles/home.css';
 
-const formatEditorialDate = (item: (typeof homeEditorialContent.supporting)[number]) => {
-  if (!item.eventStart) return formatCalendarDate(item.publishDate);
-  return item.eventEnd && item.eventEnd !== item.eventStart
-    ? formatCalendarRange(item.eventStart, item.eventEnd)
-    : formatCalendarDate(item.eventStart);
-};
-
+const [margondaA, margondaB] = campus.buildings;
+const { angle, front, overview } = margondaBDocumentation.photos;
+const facultyIndex = Object.entries(faculties).map(([id, name]) => ({
+  name,
+  count: margondaPrograms.programs.filter(program => program.facultyId === id).length,
+}));
+const stories = [homeEditorialContent.featured, ...homeEditorialContent.supporting];
+const formatEditorialDate = ({ eventStart, eventEnd, publishDate }: (typeof stories)[number]) =>
+  eventStart && eventEnd && eventStart !== eventEnd
+    ? formatCalendarRange(eventStart, eventEnd)
+    : formatCalendarDate(eventStart ?? publishDate);
 ---
-<BaseLayout title="Beranda" description="Kenali UBSI Kampus Margonda: pilihan program S1, jadwal PMB September 2026, kampus, dan panduan menuju pendaftaran resmi.">
+
+<BaseLayout title="Beranda" description="Konsep website kampus UBSI Margonda untuk portofolio PKL. Jelajahi profil kampus, pilihan studi, dan fasilitas di Depok." assistantInContent>
   <section class="home-hero" aria-labelledby="page-title">
-    <div class="container hero-inner">
+    <div class="container hero-layout">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="accent-dot" aria-hidden="true"></span>{margondaPrograms.periodLabel}</p>
-        <h1 id="page-title">UBSI Kampus <span class="headline-accent">Margonda</span></h1>
-        <p class="hero-identity">{institution.name} · {institution.branding}</p>
-        <p class="hero-offering"><strong>{margondaPrograms.programs.length} Program S1</strong><span aria-hidden="true">·</span><strong>{graduatePrograms.length} Program Magister</strong></p>
-        <p class="hero-subhead">Kenali pilihan studi, kampus, biaya, dan langkah PMB untuk menentukan rencana kuliahmu.</p>
-        <div class="actions hero-actions-desktop">
-          <a class="button button-secondary" href="/program-studi">Lihat Program Studi<span aria-hidden="true">→</span></a>
-          <a class="text-link" href={registration.url}>{registration.label}<span aria-hidden="true">↗</span></a>
+        <div class="hero-intro">
+          <p class="hero-kicker"><span aria-hidden="true"></span>Portofolio PKL · {institution.branding}</p>
+          <h1 id="page-title">UBSI Kampus <span>Margonda</span></h1>
+          <p class="hero-description">Kenali kampus, fasilitas belajar, dan pilihan studi di Universitas Bina Sarana Informatika, Depok.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/kampus">Jelajahi Kampus <span aria-hidden="true">→</span></a>
+          <a class="button hero-secondary" href="/program-studi">Lihat Program Studi <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <figure class="hero-campus">
-        <div class="hero-campus-image">
-          <img src={margondaAPreview.image.src} alt={margondaAPreview.image.alt} width={margondaAPreview.image.width} height={margondaAPreview.image.height} loading="eager" decoding="async" fetchpriority="high" />
-        </div>
-        <figcaption>Kampus Margonda A · Depok</figcaption>
-      </figure>
-    </div>
-  </section>
 
-  <section class="trust-strip" aria-label="Fakta utama UBSI Kampus Margonda">
-    <div class="container trust-grid trust-grid-desktop">
-      <div>
-        <span class="trust-caption">Akreditasi institusi</span>
-        <p class="trust-value accreditation">{institution.accreditation.label}</p>
-        <span class="trust-note">{institution.name}</span>
-      </div>
-      <div>
-        <span class="trust-caption">Pilihan studi Margonda</span>
-        <p class="trust-value">{margondaPrograms.programs.length} Program S1 <span aria-hidden="true">·</span> {graduatePrograms.length} Program Magister</p>
-        <span class="trust-note">{margondaPrograms.periodLabel}</span>
-      </div>
-      <div>
-        <span class="trust-caption">Kampus Margonda</span>
-        <p class="trust-value">{campus.buildings.length} Lokasi di Margonda</p>
-        <span class="trust-note">Margonda A <span aria-hidden="true">·</span> Margonda B</span>
-      </div>
-    </div>
-    <div class="container trust-grid-mobile">
-      <div><strong class="accreditation">Unggul</strong><span>Akreditasi Institusi</span></div>
-      <div><strong>{margondaPrograms.programs.length} S1</strong><span>Program Sarjana</span></div>
-      <div><strong>{graduatePrograms.length} S2</strong><span>Program Magister</span></div>
-      <div><strong>{campus.buildings.length} Lokasi</strong><span>Margonda A &amp; B</span></div>
-    </div>
-  </section>
+      <div class="hero-campus-overview">
+        <figure class="hero-campus">
+          <picture>
+            <source media="(max-width: 56rem)" srcset={front.src} width={front.width} height={front.height} />
+            <img {...angle} alt="Fasad putih dan oranye Kampus Margonda B dengan lambang dan papan nama UBSI" fetchpriority="high" />
+          </picture>
+          <figcaption>Foto Kampus Margonda B</figcaption>
+        </figure>
 
-  <section class="hero-mobile-actions" aria-label="Langkah berikutnya">
-    <div class="container hero-mobile-actions-inner">
-      <p>Jelajahi pilihan studi sebelum melanjutkan pendaftaran.</p>
-      <div class="actions">
-        <a class="button button-on-dark" href="/program-studi">Lihat Program Studi<span aria-hidden="true">→</span></a>
-        <a class="text-link light-link" href={registration.url}>{registration.label}<span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="home-section campus-discovery" aria-labelledby="campus-title">
-    <div class="container campus-teaser">
-      <figure class="campus-teaser-media">
-        <img src={margondaAPreview.image.src} alt={margondaAPreview.image.alt} width={margondaAPreview.image.width} height={margondaAPreview.image.height} loading="lazy" decoding="async" />
-        <figcaption>Kampus Margonda A · Depok</figcaption>
-      </figure>
-      <div class="campus-teaser-copy">
-        <p class="eyebrow">Kampus Margonda</p>
-        <h2 id="campus-title">Kenali tempat pilihanmu bertumbuh.</h2>
-        <p>{campus.name} hadir melalui {campus.buildings.length} lokasi di Depok. Lihat identitas kampus, perbedaan lokasi, dan fasilitas yang sudah terdokumentasi pada halaman Kampus Margonda.</p>
-        <a class="text-link" href="/kampus">Kenali Kampus Margonda <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="home-section program-section" id="pilihan-studi" aria-labelledby="program-title">
-    <div class="container">
-      <div class="section-heading section-heading-stacked program-intro heading-overview">
-        <div>
-          <p class="eyebrow">Program Studi</p>
-          <h2 id="program-title">Temukan jenjang dan bidang yang sesuai.</h2>
-        </div>
-        <p class="section-description">Home memberi gambaran singkat. Pencarian, perbandingan, dan detail program tetap tersedia di halaman Program Studi.</p>
-      </div>
-      <div class="program-teaser">
-        <div class="program-teaser-anchor">
-          <p class="program-total"><strong>{margondaPrograms.programs.length}</strong><span>Program {margondaPrograms.degree}</span></p>
-          <p class="program-period">{margondaPrograms.periodLabel} · Kampus Margonda</p>
-        </div>
-        <div class="program-teaser-samples">
-          <p class="meta-label">Ruang studi yang tersedia</p>
-          <ul class="program-sample-labels" role="list" aria-label={`${Object.keys(faculties).length} fakultas pada pilihan S1 Margonda`}>
-            {Object.values(faculties).map(faculty => <li>{faculty}</li>)}
-          </ul>
-          <a class="button button-secondary program-teaser-cta" href="/program-studi?jenjang=s1">Jelajahi Program S1 <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <aside class="home-graduate-strip" aria-labelledby="home-graduate-title">
-        <div class="home-graduate-copy">
-          <p class="meta-label">Program Pascasarjana di Margonda</p>
-          <h3 id="home-graduate-title">Lanjutkan studi ke jenjang Magister.</h3>
-        </div>
-        <ul class="home-graduate-programs" role="list">
-          {graduatePrograms.map(program => <li>{program.name}</li>)}
+        <ul class="home-facts" role="list" aria-label="Fakta utama UBSI Kampus Margonda">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 8 4.5-3 4.5 3-1-8"/></svg>
+            <div><strong>{institution.accreditation.label}</strong><span>Akreditasi institusi · BAN-PT</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v5c4 3 8 3 12 0v-5m4-2v7"/></svg>
+            <div><strong>{margondaPrograms.programs.length} Program S1</strong><span>Jenjang Sarjana</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11l4 4v10H4zM14 5v5h5M8 14h7m-7 3h5"/></svg>
+            <div><strong>{graduatePrograms.length} Program S2</strong><span>Jenjang Magister</span></div>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <div><strong>{campus.buildings.length} Lokasi Kampus</strong><span>Margonda A &amp; B</span></div>
+          </li>
         </ul>
-        <div class="home-graduate-meta" aria-label="Jadwal Pascasarjana">
-          <span><strong>Intake</strong>{graduateIntake.label}</span>
-          <span><strong>Kelas</strong>{graduateIntake.classLabel}</span>
-        </div>
-        <a class="text-link home-graduate-link" href="/program-studi?jenjang=s2">Lihat Pascasarjana <span aria-hidden="true">→</span></a>
-      </aside>
-      <div class="cost-handoff" aria-labelledby="cost-title">
+      </div>
+
+      <a class="hero-scroll" href="#kenali-kampus"><span aria-hidden="true">↓</span> Kenali kampus</a>
+    </div>
+  </section>
+
+  <section class="home-content container home-campus" id="kenali-kampus" aria-labelledby="campus-title">
+    <header class="home-section-heading home-campus-heading">
+      <div>
+        <p class="home-section-label">Profil Kampus</p>
+        <h2 id="campus-title">Kampus Margonda A</h2>
+      </div>
+      <a class="text-link home-campus-address" href={margondaA.mapsUrl}>{margondaA.address} <span aria-hidden="true">↗</span></a>
+    </header>
+    <div class="home-campus-grid">
+      <figure class="home-campus-main">
+        <img src={margondaAPreview.image.src} width={margondaAPreview.image.width} height={margondaAPreview.image.height} alt={margondaAPreview.image.alt} loading="lazy" decoding="async" />
+        <figcaption>Gedung Margonda A, Pondok Cina</figcaption>
+      </figure>
+      <div class="home-campus-details">
         <div>
-          <p class="meta-label">Langkah setelah memilih program</p>
-          <h3 id="cost-title">Sudah punya pilihan? Cek estimasi biayanya.</h3>
+          <h3>Ruang belajar dan fasilitas</h3>
+          <ul class="home-campus-spaces" role="list">
+            {margondaLearningFacilities.slice(0, 2).map(facility => (
+              <li><a href={`/kampus#${facility.id}`}><img src={facility.image} alt="" loading="lazy" decoding="async" /><span>{facility.name} <span aria-hidden="true">↗</span></span></a></li>
+            ))}
+          </ul>
+          <a class="text-link" href="/kampus#fasilitas">Jelajahi fasilitas Margonda A <span aria-hidden="true">→</span></a>
         </div>
-        <p>Gunakan simulator untuk memahami komponen biaya S1, atau lihat pilihan pembayaran Pascasarjana.</p>
-        <a class="text-link" href="/biaya-beasiswa">Hitung biaya kuliah <span aria-hidden="true">→</span></a>
+        <a class="home-other-campus" href={`/kampus#${margondaB.id}`}>
+          <img {...overview} alt="" loading="lazy" decoding="async" />
+          <div><strong>Kampus {margondaB.name}</strong><span>{margondaB.address}</span></div>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <section class="home-section home-editorial" aria-labelledby="activities-title">
+  <section class="home-content home-programs" id="pilihan-studi" aria-labelledby="program-title">
     <div class="container">
-      <header class="editorial-home-heading">
-        <p class="eyebrow">Aktivitas &amp; agenda</p>
-        <h2 id="activities-title">{homeEditorialContent.title}</h2>
-        <p>Kegiatan terbaru dan momen terdekat yang membantu calon mahasiswa melihat kehidupan di UBSI Margonda.</p>
+      <header class="home-section-heading">
+        <p class="home-section-label">Program Studi</p>
+        <h2 id="program-title">Pilihan studi di Margonda</h2>
       </header>
-      <div class="editorial-home-grid">
-        <article class="editorial-home-feature">
-          <div class:list={['editorial-placeholder', `editorial-placeholder--${homeEditorialContent.featured.visual.motif}`]} role="img" aria-label={homeEditorialContent.featured.visual.label}>
-            <span>UBSI</span><strong>20·09</strong><small>Agenda mahasiswa baru 2026</small>
-          </div>
-          <div class="editorial-home-copy">
-            <p class="editorial-meta">
-              <span>{homeEditorialContent.featured.category}</span>
-              <span data-editorial-temporal data-event-start={homeEditorialContent.featured.eventStart} data-event-end={homeEditorialContent.featured.eventEnd}>Agenda terjadwal</span>
-              <time datetime={homeEditorialContent.featured.eventStart ?? homeEditorialContent.featured.publishDate}>{formatEditorialDate(homeEditorialContent.featured)}</time>
-            </p>
-            <h3>{homeEditorialContent.featured.title}</h3>
-            <p>{homeEditorialContent.featured.summary}</p>
-            <p class="editorial-scope">{homeEditorialContent.featured.scopeLabel}</p>
-            <a class="text-link" href={homeEditorialContent.featured.sourceUrl} target="_blank" rel="noopener noreferrer">{homeEditorialContent.featured.sourceLabel} <span aria-hidden="true">↗</span></a>
+      <div class="home-academic-index">
+        <article class="home-degree">
+          <h3><span>S1</span> Sarjana</h3>
+          <ul role="list">
+            {facultyIndex.map(faculty => (
+              <li><strong>{faculty.name}</strong><span>{faculty.count} program</span></li>
+            ))}
+          </ul>
+          <a class="text-link" href="/program-studi?jenjang=s1">Lihat Program S1 <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="home-degree">
+          <h3><span>S2</span> Magister</h3>
+          <ul role="list">
+            {graduatePrograms.map(program => <li><strong>{program.name}</strong></li>)}
+          </ul>
+          <a class="text-link" href="/program-studi?jenjang=s2">Lihat Program S2 <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <div class="home-cost">
+        <div>
+          <h3>Simulasi biaya kuliah</h3>
+          <p>Bandingkan komponen biaya S1 atau lihat pilihan pembayaran Magister.</p>
+        </div>
+        <a class="text-link" href="/biaya-beasiswa">Buka Simulator <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-content container" aria-labelledby="activities-title">
+    <header class="home-section-heading">
+      <p class="home-section-label">Berita Kampus</p>
+      <h2 id="activities-title">{homeEditorialContent.title}</h2>
+    </header>
+    <div class="home-story-grid">
+      {stories.map((item, index) => (
+        <article class:list={['home-story', { 'home-story-featured': index === 0 }]}>
+          {item.photo && (
+            <figure class="home-story-media">
+              <img src={item.photo.src} width={item.photo.width} height={item.photo.height} alt={item.photo.alt} loading="lazy" decoding="async" />
+              <figcaption>{item.photo.credit}</figcaption>
+            </figure>
+          )}
+          <div class="home-story-copy">
+            <p class="home-story-meta"><time datetime={item.eventStart ?? item.publishDate}>{formatEditorialDate(item)}</time><span>{item.category}</span></p>
+            <h3><a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.title} <span aria-hidden="true">↗</span></a></h3>
+            <p>{item.summary}</p>
           </div>
         </article>
-        <div class="editorial-home-supporting">
-          {homeEditorialContent.supporting.map(item => (
-            <article>
-              <div class:list={['editorial-placeholder', 'editorial-placeholder--compact', `editorial-placeholder--${item.visual.motif}`]} role="img" aria-label={item.visual.label}><span aria-hidden="true">{item.id === 'ormik-margonda-2026' ? 'ORMIK' : 'DIGITAL'}</span></div>
-              <div>
-                <p class="editorial-meta"><span>{item.category}</span><span data-editorial-temporal data-event-start={item.eventStart} data-event-end={item.eventEnd}>Kegiatan terjadwal</span></p>
-                <h3>{item.title}</h3>
-                <p>{item.summary}</p>
-                <p class="editorial-date"><time datetime={item.eventStart ?? item.publishDate}>{formatEditorialDate(item)}</time> · {item.scopeLabel}</p>
-                <a class="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.sourceLabel} <span aria-hidden="true">↗</span></a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+      ))}
     </div>
   </section>
 
-  <section class="home-section home-pmb" aria-labelledby="home-pmb-title">
-    <div class="container home-pmb-inner">
-      <div>
-        <p class="eyebrow">Penerimaan mahasiswa baru · Sarjana (S1)</p>
-        <h2 id="home-pmb-title">{period.label}</h2>
-        <AdmissionsStatus />
+  <section class="home-content home-project" id="tentang-proyek" aria-labelledby="project-title">
+    <div class="container home-project-inner">
+      <div class="home-project-copy">
+        <p class="home-section-label">Portofolio PKL</p>
+        <h2 id="project-title">Tentang proyek ini</h2>
+        <p>Konsep website kampus dengan fokus pada desain responsif, navigasi, dan eksplorasi program studi. Panduan PMB memakai contoh periode September 2026.</p>
       </div>
-      <div class="home-pmb-next">
-        <span class="meta-label">Awal perkuliahan S1</span>
-        <p><time datetime={period.classStart}>{formatCalendarDate(period.classStart)}</time></p>
-        <a class="button button-primary" href={registration.url}>{registration.label} <span aria-hidden="true">↗</span></a>
-        <a class="text-link light-link" href="/pmb">Lihat Panduan PMB S1 / S2 <span aria-hidden="true">→</span></a>
+      <div class="home-project-actions">
+        <a class="button button-white" href="/pmb">Lihat Panduan PMB <span aria-hidden="true">→</span></a>
+        <Assistant />
       </div>
     </div>
   </section>
-
 </BaseLayout>
-
-<script>import '../scripts/editorial-status';</script>

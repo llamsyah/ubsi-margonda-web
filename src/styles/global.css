@@ -61,8 +61,6 @@ p { margin: 0 0 var(--space-sm); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; padding-block: var(--space-md); border-top: 1px solid rgb(255 255 255 / 18%); font-size: .8rem; }
 
 /* Reusable patterns extracted from the approved prototype. */
-.home-section { padding-block: var(--section-space); }
-.home-section h2 { font-size: clamp(2rem, 3.7vw, 3.25rem); line-height: 1.1; }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 3rem; margin-bottom: 3rem; }
 .section-heading > div { flex: 1.2; }
 .section-description { flex: 1; font-size: 1rem; color: var(--color-muted); max-width: 34rem; line-height: 1.8; }
