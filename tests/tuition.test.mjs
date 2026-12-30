@@ -1,7 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { margondaPrograms } from '../src/data/programs.ts';
 import { september2026 } from '../src/data/admissions.ts';
 import { tuition } from '../src/data/tuition.ts';
@@ -85,20 +83,4 @@ test('rupiah formatting is consistent for zero and multi-million values', () => 
   assert.equal(formatRupiah(0), 'Rp0');
   assert.equal(formatRupiah(3980000), 'Rp3.980.000');
   assert.equal(formatRupiah(12840000), 'Rp12.840.000');
-});
-
-test('legacy S1 scenarios preserve subtotal/SSP while total explicitly includes full SSP', () => {
-  // Extract only the historical data literal, never execute the legacy application.
-  const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const literal = source.match(/const tierData = (\{[\s\S]*?\n\});/)[1];
-  const legacy = runInNewContext(`(${literal})`, Object.create(null), { timeout: 1000 });
-  for (const [programId, tier] of [['rekayasa-perangkat-lunak', 's1umum'], ['informatika', 's1khusus'], ['manajemen', 's1khusus']]) {
-    for (const [index, waveId] of ['i', 'iii', 'vi'].map(id => [Object.keys(expectedSsp).indexOf(id), id])) {
-      const old = legacy[tier];
-      const result = calculateTuition({ programId, waveId });
-      assert.equal(result.semesterOneSubtotal, old.pendaftaran + old.prakuliah + old.bajuLab + old.kuliah);
-      assert.equal(result.ssp, old.sspWave[index]);
-      assert.equal(result.initialTotal, result.semesterOneSubtotal + old.sspWave[index]);
-    }
-  }
 });

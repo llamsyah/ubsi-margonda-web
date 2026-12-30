@@ -1,14 +1,16 @@
 ---
 import { academicHref } from '../../utils/academicSelection';
 import { classTimes, type Program } from '../../data/programs';
+import { programProfiles } from '../../data/programProfiles';
 
 interface Props { program: Program }
 const { program } = Astro.props;
 const costUrl = academicHref('/biaya-beasiswa', { degreeLevel: 'S1', programId: program.id });
 const schedule = program.classes.map(time => classTimes[time]).join(' · ');
+const hasProfile = programProfiles.some(profile => profile.id === program.id);
 ---
 
-<article class="program-row" data-program-id={program.id} aria-labelledby={`program-${program.id}`}>
+<article class="program-row" id={`katalog-${program.slug}`} data-program-id={program.id} aria-labelledby={`program-${program.id}`}>
   <details>
     <summary>
       <span class="program-title" id={`program-${program.id}`}>{program.name}</span>
@@ -24,7 +26,10 @@ const schedule = program.classes.map(time => classTimes[time]).join(' · ');
           </dl>
         )}
       </div>
-      <a class="button program-cost-link" href={costUrl} aria-label={`Lihat estimasi biaya ${program.name}`}>Lihat Estimasi Biaya <span aria-hidden="true">→</span></a>
+      <div class="program-row-actions">
+        {hasProfile && <a class="button button-primary" href={`/program-studi/${program.slug}`} aria-label={`Lihat detail ${program.name}`}>Lihat Detail <span aria-hidden="true">→</span></a>}
+        <a class="button program-cost-link" href={costUrl} aria-label={`Lihat estimasi biaya ${program.name}`}>Lihat Estimasi Biaya <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </details>
 </article>
