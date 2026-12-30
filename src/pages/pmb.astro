@@ -1,169 +1,145 @@
 ---
+import AdmissionsStatus from '../components/AdmissionsStatus.astro';
 import DegreeSelector from '../components/DegreeSelector.astro';
 import GraduateContent from '../components/GraduateContent.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AdmissionsStatus from '../components/AdmissionsStatus.astro';
-import { admissionsGuide, september2026 as period, registration } from '../data/admissions';
+import { admissionsGuide, september2026 as period } from '../data/admissions';
+import { campus } from '../data/campus';
 import { formatCalendarDate } from '../utils/calendarDate';
+import '../styles/academic-landing.css';
 import '../styles/pmb.css';
 
+const { phases, requirements } = admissionsGuide;
 const firstWave = period.waves[0];
 const lastWave = period.waves.at(-1)!;
 ---
-<BaseLayout title="Panduan PMB" description="Panduan PMB Sarjana dan Pascasarjana UBSI Margonda: informasi periode September 2026, persiapan, dan pendaftaran resmi.">
-  <div class="academic-route">
-  <DegreeSelector />
-  <div data-degree-panel="S1" id="sarjana">
-  <section class="pmb-hero" aria-labelledby="page-title">
-    <div class="container pmb-hero-grid">
-      <div class="pmb-hero-copy">
-        <p class="eyebrow">Panduan penerimaan mahasiswa baru</p>
-        <h1 id="page-title">Dari memilih gelombang sampai siap kuliah.</h1>
-        <p class="lead">Ikuti jadwal, siapkan data dan dokumen, lalu lanjutkan proses melalui sistem PMB resmi UBSI.</p>
-        <div class="pmb-hero-actions">
-          <a class="text-link" href={period.registrationUrl}>{registration.label}<span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="#alur-pmb">Pelajari alurnya <span aria-hidden="true">↓</span></a>
-        </div>
+
+<BaseLayout title="Panduan PMB" description="Contoh panduan PMB UBSI Margonda untuk portofolio PKL, mencakup alur, persiapan dokumen, dan jadwal periode September 2026.">
+  <div class="academic-landing pmb-page">
+    <section class="container pmb-hero" aria-labelledby="pmb-title">
+      <img class="pmb-hero-photo" src="/images/margonda-b-overview.webp" width="960" height="540" alt="Gedung UBSI Kampus Margonda B dengan fasad oranye dan pelataran kampus" fetchpriority="high" decoding="async" />
+      <div class="pmb-hero-intro">
+        <p class="pmb-hero-context">{campus.name} <span>· Portofolio PKL</span></p>
+        <h1 id="pmb-title">Panduan <span>PMB</span></h1>
+        <p class="pmb-hero-description">Lihat alur penerimaan, dokumen yang perlu disiapkan, dan jadwal per jenjang.</p>
+        <a class="button button-primary" href="#pilihan-jenjang">Buka Panduan <span aria-hidden="true">↓</span></a>
       </div>
+    </section>
 
-      <aside class="pmb-status-panel" aria-label="Status PMB September 2026">
-        <p class="meta-label">Status berdasarkan jadwal</p>
-        <AdmissionsStatus />
-        <dl class="pmb-date-summary">
-          <div>
-            <dt>Rentang pendaftaran</dt>
-            <dd><time datetime={firstWave.startDate}>{formatCalendarDate(firstWave.startDate)}</time> – <time datetime={lastWave.endDate}>{formatCalendarDate(lastWave.endDate)}</time></dd>
-          </div>
-          <div>
-            <dt>Awal perkuliahan</dt>
-            <dd><time datetime={period.classStart}>{formatCalendarDate(period.classStart)}</time></dd>
-          </div>
-        </dl>
-      </aside>
+    <div class="academic-degree-bar" id="pilihan-jenjang">
+      <DegreeSelector />
     </div>
-  </section>
 
-  <section class="pmb-section pmb-schedule" aria-labelledby="schedule-title">
-    <div class="container">
-      <header class="pmb-section-heading">
-        <div>
-          <p class="meta-label">Jadwal terverifikasi</p>
-          <h2 id="schedule-title">Tujuh gelombang dalam satu periode</h2>
-        </div>
-        <p>Setiap tanggal awal dan akhir termasuk dalam masa gelombang. Penanda status diperbarui dari engine jadwal PMB yang sama dengan halaman lain.</p>
-      </header>
-
-      <ol class="pmb-wave-list">
-        {period.waves.map((wave, index) => (
-          <li data-pmb-wave={wave.id}>
-            <span class="pmb-wave-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <strong>{wave.label}</strong>
-            <span class="pmb-wave-dates"><time datetime={wave.startDate}>{formatCalendarDate(wave.startDate)}</time><span aria-hidden="true">—</span><time datetime={wave.endDate}>{formatCalendarDate(wave.endDate)}</time></span>
-            <span class="pmb-wave-state" data-wave-state-label>Jadwal periode</span>
-          </li>
-        ))}
-      </ol>
-
-      <p class="pmb-schedule-note"><strong>Perlu dibedakan:</strong> status ini menunjukkan periode berdasarkan tanggal, bukan ketersediaan kuota atau kelulusan calon mahasiswa.</p>
-    </div>
-  </section>
-
-  <section class="pmb-section pmb-flow-section" id="alur-pmb" aria-labelledby="flow-title">
-    <div class="container">
-      <header class="pmb-section-heading pmb-section-heading--compact heading-overview">
-        <div>
-          <p class="meta-label">Alur penerimaan</p>
-          <h2 id="flow-title">Empat fase yang mudah diikuti</h2>
-        </div>
-        <p>Sepuluh langkah resmi diringkas menjadi empat fase tanpa menghilangkan urutan pentingnya.</p>
-      </header>
-
-      <ol class="pmb-flow-list">
-        {admissionsGuide.phases.map(phase => (
-          <li>
-            <div class="pmb-phase-number" aria-hidden="true">{phase.number}</div>
-            <div class="pmb-phase-content">
-              <h3>{phase.title}</h3>
-              <p>{phase.summary}</p>
-              <ul aria-label={`Rincian ${phase.title}`}>
-                {phase.steps.map(step => <li>{step}</li>)}
-              </ul>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="pmb-section pmb-preparation" aria-labelledby="requirements-title">
-    <div class="container pmb-preparation-grid">
-      <div class="pmb-preparation-intro">
-        <p class="meta-label">Siapkan sebelum mulai</p>
-        <h2 id="requirements-title">Data yang rapi membuat proses lebih lancar.</h2>
-        <p>Baseline pendaftaran berlaku untuk {admissionsGuide.requirements.eligibility.toLowerCase()}. Gunakan kontak yang aktif agar informasi proses dapat diterima.</p>
-        <div class="pmb-contact-checks" aria-label="Kontak yang perlu disiapkan">
-          {admissionsGuide.requirements.contact.map(item => <span><span aria-hidden="true">✓</span>{item}</span>)}
-        </div>
-      </div>
-
-      <div class="pmb-document-panel">
-        <div class="pmb-document-heading">
-          <p class="meta-label">Checklist dokumen</p>
-          <p>{admissionsGuide.requirements.context}</p>
-        </div>
-        <ul class="pmb-document-list">
-          {admissionsGuide.requirements.documents.map((document, index) => (
-            <li><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{document}</li>
-          ))}
+    <div class="container pmb-guide" data-degree-panel="S1" id="sarjana">
+      <nav class="pmb-shortcuts" aria-label="Bagian panduan S1">
+        <ul role="list">
+          <li><a href="#alur-pmb">Alur <span aria-hidden="true">↓</span></a></li>
+          <li><a href="#dokumen-pmb">Dokumen <span aria-hidden="true">↓</span></a></li>
+          <li><a href="#jadwal-pmb">Jadwal <span aria-hidden="true">↓</span></a></li>
         </ul>
-      </div>
-    </div>
-  </section>
+      </nav>
 
-  <section class="pmb-section pmb-notes" aria-labelledby="notes-title">
-    <div class="container pmb-notes-grid">
-      <div class="pmb-boundary">
-        <p class="meta-label">Batas layanan</p>
-        <h2 id="notes-title">Informasi di sini, pendaftaran di PMB resmi.</h2>
-        <p>Website Kampus Margonda membantu memahami pilihan, biaya, jadwal, dan alur. Akun pendaftaran, pembayaran, seleksi, serta administrasi mahasiswa diproses melalui sistem PMB resmi UBSI.</p>
-        <a class="text-link" href={period.registrationUrl}>Buka PMB resmi <span aria-hidden="true">↗</span></a>
-      </div>
+      <section class="pmb-flow" id="alur-pmb" tabindex="-1" aria-labelledby="flow-title">
+        <div class="pmb-flow-intro">
+          <header class="pmb-section-heading">
+            <h2 id="flow-title">Alur PMB S1</h2>
+            <p>Empat tahap dari registrasi sampai awal perkuliahan.</p>
+          </header>
+          <a class="button button-primary pmb-cost-action" href="/biaya-beasiswa?jenjang=s1">Lihat Estimasi Biaya <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="pmb-flow-list" role="list">
+          {phases.map(phase => (
+            <li>
+              <span class="pmb-phase-number" aria-hidden="true">{phase.number}</span>
+              <div>
+                <h3>{phase.title}</h3>
+                <p>{phase.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <div class="pmb-faq" aria-labelledby="faq-title">
-        <p class="meta-label">Pertanyaan umum</p>
-        <h2 id="faq-title">Sebelum melanjutkan</h2>
-        <details>
-          <summary>Gelombang mana yang sedang berlaku?</summary>
-          <p>Status paling atas dan penanda pada jadwal diperbarui otomatis berdasarkan tanggal WIB. Tetap konfirmasi proses melalui PMB resmi UBSI.</p>
-        </details>
-        <details>
-          <summary>Kapan perkuliahan dimulai?</summary>
-          <p>Awal perkuliahan periode September 2026 dijadwalkan pada <time datetime={period.classStart}>{formatCalendarDate(period.classStart)}</time>.</p>
-        </details>
-        <details>
-          <summary>Apakah saya bisa mendaftar di website ini?</summary>
-          <p>Website ini menyediakan informasi dan alat bantu keputusan. Pendaftaran dilakukan pada sistem PMB resmi UBSI melalui tombol Daftar Sekarang.</p>
-        </details>
-        <details>
-          <summary>Apakah daftar dokumen dapat berubah?</summary>
-          <p>Daftar di atas adalah baseline yang terdokumentasi. Ikuti petunjuk pada sistem PMB resmi untuk format, tahapan unggah, dan ketentuan yang berlaku pada periode pendaftaran.</p>
-        </details>
-      </div>
-    </div>
-  </section>
+      <section class="pmb-documents" id="dokumen-pmb" tabindex="-1" aria-labelledby="requirements-title">
+        <div class="pmb-document-intro">
+          <h2 id="requirements-title">Persiapan Dokumen</h2>
+          <p>{requirements.eligibility}. Siapkan kontak aktif berikut.</p>
+          <ul class="pmb-contact-list" role="list">
+            {requirements.contact.map(item => <li><span aria-hidden="true">✓</span>{item}</li>)}
+          </ul>
+        </div>
+        <div class="pmb-document-content">
+          <ul class="pmb-document-list" role="list" aria-label="Dokumen yang perlu disiapkan">
+            {requirements.documents.map(document => <li>{document}</li>)}
+          </ul>
+          <p>Siapkan dokumen untuk tahap unggah atau verifikasi sesuai petunjuk PMB resmi.</p>
+        </div>
+      </section>
 
-  <section class="pmb-final journey-bridge" aria-labelledby="final-title">
-    <div class="container pmb-final-inner">
-      <div>
-        <p class="meta-label">Langkah berikutnya</p>
-        <h2 id="final-title">Sudah siap memulai proses PMB?</h2>
-        <p>Lanjutkan ke kanal resmi untuk membuat pendaftaran dan mengikuti instruksi yang berlaku.</p>
-      </div>
-      <a class="button button-primary" href={period.registrationUrl}>{registration.label}<span aria-hidden="true">↗</span></a>
+      <section class="pmb-schedule" id="jadwal-pmb" tabindex="-1" aria-labelledby="schedule-title">
+        <header class="pmb-section-heading">
+          <h2 id="schedule-title">Jadwal PMB S1</h2>
+          <p>Acuan {period.label}</p>
+        </header>
+        <div class="pmb-schedule-overview">
+          <AdmissionsStatus compact />
+          <dl class="pmb-date-summary">
+            <div>
+              <dt>Rentang pendaftaran</dt>
+              <dd><time datetime={firstWave.startDate}>{formatCalendarDate(firstWave.startDate)}</time> – <time datetime={lastWave.endDate}>{formatCalendarDate(lastWave.endDate)}</time></dd>
+            </div>
+            <div>
+              <dt>Awal perkuliahan</dt>
+              <dd><time datetime={period.classStart}>{formatCalendarDate(period.classStart)}</time></dd>
+            </div>
+          </dl>
+        </div>
+        <details class="pmb-disclosure pmb-wave-details">
+          <summary>
+            <span class="pmb-wave-show">Lihat {period.waves.length} Gelombang</span>
+            <span class="pmb-wave-hide">Tutup Daftar Gelombang</span>
+            <span aria-hidden="true"></span>
+          </summary>
+          <ol class="pmb-wave-list" role="list">
+            {period.waves.map(wave => (
+              <li data-pmb-wave={wave.id}>
+                <strong>{wave.label}</strong>
+                <span class="pmb-wave-dates"><time datetime={wave.startDate}>{formatCalendarDate(wave.startDate)}</time> – <time datetime={wave.endDate}>{formatCalendarDate(wave.endDate)}</time></span>
+                <span class="pmb-wave-state" data-wave-state-label hidden></span>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </section>
+
+      <section class="pmb-faq" aria-labelledby="faq-title">
+        <header class="pmb-section-heading"><h2 id="faq-title">Pertanyaan Umum</h2></header>
+        <div>
+          <details class="pmb-disclosure">
+            <summary>Di mana pendaftaran dilakukan? <span aria-hidden="true"></span></summary>
+            <p>Pembuatan akun, pengunggahan dokumen, pembayaran, dan seleksi dilakukan melalui sistem PMB resmi UBSI.</p>
+          </details>
+          <details class="pmb-disclosure">
+            <summary>Bagaimana cara membaca status gelombang? <span aria-hidden="true"></span></summary>
+            <p>Status mengikuti tanggal WIB pada jadwal periode ini. Hubungi PMB resmi untuk mengonfirmasi ketersediaan kuota.</p>
+          </details>
+          <details class="pmb-disclosure">
+            <summary>Di mana saya bisa mengecek ketentuan dokumen? <span aria-hidden="true"></span></summary>
+            <p>Ikuti petunjuk PMB resmi untuk format, tahap unggah, dan ketentuan yang berlaku pada periode pendaftaran.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="pmb-final" aria-labelledby="pmb-reference-title">
+        <div>
+          <h2 id="pmb-reference-title">Informasi PMB resmi</h2>
+          <p>Cek jadwal terbaru dan ketentuan pendaftaran di situs UBSI.</p>
+        </div>
+        <a class="button button-on-dark" href={period.registrationUrl}>Buka Situs PMB UBSI <span aria-hidden="true">↗</span></a>
+      </section>
     </div>
-  </section>
-  </div>
-  <GraduateContent view="pmb" />
+
+    <GraduateContent view="pmb" />
   </div>
 </BaseLayout>
 

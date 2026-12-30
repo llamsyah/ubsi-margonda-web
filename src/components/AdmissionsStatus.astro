@@ -1,11 +1,14 @@
 ---
 import { september2026 } from '../data/admissions';
 import { formatCalendarRange } from '../utils/calendarDate';
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
 ---
-<div class="admissions-status" data-admissions-status role="status" aria-live="polite" aria-atomic="true">
-  <p class="status-summary" data-status-summary>Jadwal pendaftaran {september2026.label}</p>
-  <p data-status-detail>{formatCalendarRange(september2026.waves[0].startDate, september2026.waves.at(-1)!.endDate)}. Lihat rincian gelombang pada panduan PMB.</p>
-  <p class="status-reference" data-status-reference>Status hari ini ditampilkan jika pembaruan otomatis tersedia. Konfirmasi pendaftaran melalui PMB resmi UBSI.</p>
+<div class="admissions-status" data-admissions-status data-status-compact={compact ? '' : undefined} role="status" aria-live="polite" aria-atomic="true">
+  <p class="status-summary" data-status-summary>{compact ? 'Status berdasarkan jadwal' : `Jadwal pendaftaran ${september2026.label}`}</p>
+  <p data-status-detail hidden={compact}>{formatCalendarRange(september2026.waves[0].startDate, september2026.waves.at(-1)!.endDate)}. Lihat rincian gelombang pada panduan PMB.</p>
+  <p class="status-reference" data-status-reference>{compact ? 'Cek rincian pada daftar gelombang.' : 'Status hari ini ditampilkan jika pembaruan otomatis tersedia. Konfirmasi pendaftaran melalui PMB resmi UBSI.'}</p>
 </div>
 <script>
   import '../scripts/admissions-status';
