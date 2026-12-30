@@ -17,7 +17,7 @@
 .portfolio-header .nav-panel { gap: clamp(1rem, 2.5vw, 2.75rem); }
 .portfolio-header .nav-links { gap: clamp(.15rem, .75vw, .9rem); }
 .portfolio-header .nav-links a { border-radius: 0; color: var(--color-blue-dark); }
-.portfolio-header .nav-links a[aria-current='page'] { color: var(--color-red-dark); background: transparent; box-shadow: inset 0 -2px 0 var(--color-red); }
+.portfolio-header .nav-links a:is([aria-current='page'], [aria-current='location']) { color: var(--color-red-dark); background: transparent; box-shadow: inset 0 -2px 0 var(--color-red); }
 .portfolio-header .nav-panel > .button { flex-shrink: 0; white-space: nowrap; }
 
 @media (min-width: 74rem) and (max-width: 84rem) {

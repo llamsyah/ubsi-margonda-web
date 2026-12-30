@@ -20,7 +20,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     <div class="nav-panel" id="primary-links">
       <ul class="nav-links">
         {navigation.map(item => (
-          <li><a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a></li>
+          <li><a href={item.href} aria-current={currentPath === item.href ? 'page' : currentPath.startsWith(`${item.href}/`) ? 'location' : undefined}>{item.label}</a></li>
         ))}
       </ul>
       <a class="button button-primary" href="/#tentang-proyek">Tentang Proyek <span aria-hidden="true">↘</span></a>
