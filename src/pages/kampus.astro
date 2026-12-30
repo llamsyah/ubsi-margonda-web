@@ -8,6 +8,7 @@ import { margondaAFacilities, margondaBDocumentation, margondaLearningFacilities
 import { graduatePrograms } from '../data/graduate';
 import { campusExperienceContent } from '../data/homeEditorial';
 import { faculties, margondaPrograms } from '../data/programs';
+import { studentWorkGalleries, studentWorkPath } from '../data/studentWork';
 import { formatCalendarDate } from '../utils/calendarDate';
 import '../styles/campus.css';
 
@@ -114,6 +115,9 @@ const campusStories = [studentLife.featured, ...studentLife.supporting, stories.
                 <p class="campus-topic"><span>{item.category}</span> <time datetime={item.publishDate}>{formatCalendarDate(item.publishDate)}</time></p>
                 <h3><a class="campus-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{item.title} <span aria-hidden="true">↗</span></a></h3>
                 <p>{item.summary}</p>
+                {studentWorkGalleries.some(gallery => gallery.story.id === item.id) && (
+                  <a class="button button-secondary campus-gallery-cta" href={`${studentWorkPath}#${item.id}`}>Lihat Galeri <span aria-hidden="true">→</span></a>
+                )}
               </div>
             </li>
           ))}

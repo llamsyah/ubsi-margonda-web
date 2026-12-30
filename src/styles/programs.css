@@ -112,6 +112,11 @@
 .programs-faculty:target > header { background: #dce8fb; box-shadow: inset 3px 0 var(--color-red); }
 .programs-faculty > header h3 { margin: 0; color: var(--color-blue-dark); font-size: clamp(1.03rem, 1.6vw, 1.27rem); }
 .programs-faculty > header span { color: var(--color-muted); font-size: .8rem; font-weight: 650; white-space: nowrap; }
+.programs-compare-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .9rem; padding: .7rem clamp(.8rem, 2vw, 1.35rem); border-bottom: 1px solid var(--color-border); }
+.programs-compare-entry p { margin: 0; color: var(--color-muted); font-size: .9rem; }
+.programs-compare-entry .button { min-height: 44px; padding: .45rem .9rem; }
+.programs-faculty-list + .programs-faculty-list { border-top: 1px solid #b8c7df; }
+.programs-faculty-list + .programs-faculty-list::before { display: block; height: 4px; background: #f2f6fc; content: ''; }
 
 .program-row, .programs-graduate { scroll-margin-top: 7rem; }
 .program-row + .program-row { border-top: 1px solid var(--color-border); }

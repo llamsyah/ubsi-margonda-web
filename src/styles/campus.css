@@ -283,6 +283,7 @@
   line-height: 1.4;
 }
 .campus-story-copy { min-width: 0; }
+.campus-story-copy .campus-gallery-cta { min-height: 44px; margin-top: .6rem; padding: .45rem .9rem; }
 .campus-story-copy h3 {
   margin: .35rem 0 .42rem;
   font-size: clamp(1.15rem, 2.15vw, 1.65rem);

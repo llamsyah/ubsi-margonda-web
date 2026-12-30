@@ -90,7 +90,7 @@ const editorialItems: readonly EditorialItem[] = [
   },
   {
     id: 'cinesprint-2026', title: 'Karya media bertemu pengalaman produksi',
-    summary: 'CineSprint membawa mahasiswa Ilmu Komunikasi melalui proses produksi film, kolaborasi, dan presentasi karya kreatif.',
+    summary: 'Film A Barking Dog dari mahasiswa Ilmu Komunikasi UBSI Margonda meraih Best Short Film di CineSprint 2026, Kaliabang, Bekasi.',
     category: 'Karya Mahasiswa', kind: 'student-life', scope: 'margonda', scopeLabel: 'Mahasiswa Margonda',
     publishDate: '2026-07-13', eventStart: '2026-07-04', eventEnd: '2026-07-04',
     sourceUrl: 'https://news.bsi.ac.id/berita/cinesprint-mahasiswa-ilmu-komunikasi/', sourceLabel: 'Baca cerita CineSprint di BSINews',

@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { comparisonPrograms } from '../../data/programComparison';
+import { margondaUndergraduateScheduleSource } from '../../data/programProfiles';
+import { classTimes } from '../../data/programs';
+import { academicHref } from '../../utils/academicSelection';
+import '../../styles/program-comparison.css';
+
+const rows = [
+  { id: 'fokus', title: 'Fokus belajar' },
+  { id: 'kelas', title: 'Kelas di Margonda' },
+  { id: 'kurikulum', title: 'Contoh mata kuliah' },
+  { id: 'karier', title: 'Contoh arah karier' },
+  { id: 'akademik', title: 'Ringkasan akademik' },
+] as const;
+---
+
+<BaseLayout title="Bandingkan Prodi S1" description="Bandingkan Informatika, Sistem Informasi, Rekayasa Perangkat Lunak, dan Teknologi Informasi di UBSI Margonda.">
+  <div class="prodi-compare">
+    <div class="container" data-program-comparison>
+      <a class="text-link compare-back" href="/program-studi/?jenjang=s1#fakultas-teknik-informatika"><span aria-hidden="true">←</span> Katalog Teknik &amp; Informatika</a>
+      <header class="compare-hero">
+        <div>
+          <p class="compare-campus">Program Sarjana · UBSI Margonda</p>
+          <h1>Bandingkan Prodi</h1>
+          <p>Lihat perbedaan fokus belajar, mata kuliah, karier, dan pilihan kelas di Margonda.</p>
+        </div>
+        <fieldset class="compare-picker" data-comparison-picker hidden>
+          <legend>Mode perbandingan</legend>
+          <div class="compare-modes">
+            <label><input type="radio" name="compare-mode" value="2" checked /> Pilih 2 prodi</label>
+            <label><input type="radio" name="compare-mode" value="4" /> Lihat 4 prodi</label>
+          </div>
+          <div class="compare-selects" data-comparison-selects>
+            {[0, 1].map(slot => (
+              <label>
+                Prodi {slot + 1}
+                <select data-comparison-select>
+                  {comparisonPrograms.map(({ program }, index) => (
+                    <option value={program.id} selected={index === slot}>{program.name}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </header>
+
+      <p class="compare-sr-only" role="status" data-comparison-status></p>
+      <div class="compare-results" aria-label="Hasil perbandingan">
+        <div class="compare-row compare-programs">
+          <div class="compare-row-label">Prodi yang dibandingkan</div>
+          <div class="compare-cells" data-comparison-row>
+            {comparisonPrograms.map(({ program }) => (
+              <div class="compare-cell" data-comparison-program={program.id}>
+                <h2>{program.name}</h2>
+                <a class="text-link" href={`/program-studi/${program.slug}/`} aria-label={`Lihat detail ${program.name}`}>Lihat Detail <span aria-hidden="true">→</span></a>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {rows.map(row => (
+          <section class="compare-row" aria-labelledby={`compare-${row.id}`}>
+            <div class="compare-row-label">
+              <h2 id={`compare-${row.id}`}>{row.title}</h2>
+              {row.id === 'kelas' && <span>September 2027</span>}
+            </div>
+            <div class="compare-cells" data-comparison-row>
+              {comparisonPrograms.map(({ program, profile }) => (
+                <div class="compare-cell" data-comparison-program={program.id}>
+                  <h3>{program.name}</h3>
+                  {row.id === 'fokus' && <p>{profile.summary}</p>}
+                  {row.id === 'kelas' && <ul class="compare-class-times" role="list">
+                    {program.classes.map(time => <li>{classTimes[time]}</li>)}
+                  </ul>}
+                  {row.id === 'kurikulum' && <ul>{profile.topics.slice(0, 3).map(topic => <li>{topic.name}</li>)}</ul>}
+                  {row.id === 'karier' && <ul>{profile.careers.map(career => <li>{career.name}</li>)}</ul>}
+                  {row.id === 'akademik' && <>
+                    <p><strong>{profile.academicFacts.award}</strong> · {profile.academicFacts.semesters} semester</p>
+                    {profile.creditNote ? <p class="compare-credit-note">{profile.creditNote}</p> : <p>{profile.academicFacts.credits} SKS</p>}
+                  </>}
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <div class="compare-row compare-costs">
+          <div class="compare-row-label"><strong>Estimasi biaya</strong><span>Demo PKL · September 2026</span></div>
+          <div class="compare-cells" data-comparison-row>
+            {comparisonPrograms.map(({ program }) => (
+              <div class="compare-cell" data-comparison-program={program.id}>
+                <h3>{program.name}</h3>
+                <a class="button button-secondary" href={academicHref('/biaya-beasiswa', { degreeLevel: program.degree, programId: program.id })} aria-label={`Lihat estimasi biaya ${program.name}`}>Lihat Estimasi Biaya <span aria-hidden="true">→</span></a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <details class="compare-sources">
+        <summary>Sumber perbandingan</summary>
+        <p>Fokus, mata kuliah, karier, dan ringkasan akademik berasal dari publikasi UBSI. Pilihan waktu kuliah mengacu pada PMB Margonda.</p>
+        <a class="text-link" href={margondaUndergraduateScheduleSource.url}>{margondaUndergraduateScheduleSource.label} <span aria-hidden="true">↗</span></a>
+        <div class="compare-cells" data-comparison-row>
+          {comparisonPrograms.map(({ program, profile }) => (
+            <div class="compare-cell" data-comparison-program={program.id}>
+              <h3>{program.name}</h3>
+              <ul>{profile.sources.map(source => <li><a href={source.url}>{source.label}</a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/program-comparison';
+</script>
